@@ -1,4 +1,4 @@
-// ==================== CLOUDINARY CONFIG (OPTIONAL FOR HD PHOTOS) ====================
+// ==================== CLOUDINARY CONFIG (RECOMMENDED FOR SHORT PHOTO LINKS) ====================
 const CLOUDINARY_CLOUD_NAME = 'lhyw1pqk'; // e.g. 'dxyz123abc'
 const CLOUDINARY_UPLOAD_PRESET = 'gradpulse_unsigned'; // e.g. 'gradpulse_unsigned'
 
@@ -97,6 +97,39 @@ function fireConfetti(themeId) {
   });
 }
 
+// Reliable cross-browser clipboard helper (works in Chrome, Safari & WhatsApp WebView)
+async function copyTextSafely(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy textarea copy
+    }
+  }
+
+  try {
+    const tempInput = document.createElement('textarea');
+    tempInput.value = text;
+    tempInput.setAttribute('readonly', '');
+    tempInput.style.position = 'fixed';
+    tempInput.style.top = '-9999px';
+    tempInput.style.left = '-9999px';
+    document.body.appendChild(tempInput);
+    tempInput.focus();
+    tempInput.select();
+    tempInput.setSelectionRange(0, text.length);
+    const copied = document.execCommand('copy');
+    document.body.removeChild(tempInput);
+    if (copied) return true;
+  } catch {
+    // Fall through to manual prompt
+  }
+
+  window.prompt('Copy your shareable link below:', text);
+  return true;
+}
+
 function formatWhatsAppPhone(raw) {
   const digits = String(raw || '').replace(/\D/g, '');
   if (!digits) return '';
@@ -109,6 +142,22 @@ function getMpesaLabel(type) {
   if (type === 'till') return 'Buy Goods (Till)';
   if (type === 'paybill') return 'Paybill';
   return 'Send Money / Pochi';
+}
+
+function packPhotoForUrl(src) {
+  const match = src.match(/^https:\/\/res\.cloudinary\.com\/([^/]+)\/image\/upload\/(?:w_900,q_auto,f_auto\/)?(.+)$/i);
+  if (match) return `cld:${match[1]}:${match[2]}`;
+  return src;
+}
+
+function unpackPhotoFromUrl(raw) {
+  if (typeof raw === 'string' && raw.startsWith('cld:')) {
+    const parts = raw.split(':');
+    if (parts.length >= 3) {
+      return `https://res.cloudinary.com/${parts[1]}/image/upload/w_900,q_auto,f_auto/${parts.slice(2).join(':')}`;
+    }
+  }
+  return raw;
 }
 
 function setCreatorRole(role) {
@@ -142,7 +191,6 @@ function setCreatorRole(role) {
     ? 'e.g. Thanking Mum, Dad, and my classmates for carrying me through'
     : 'e.g. Surviving 7am lectures and debugging our final year project at 2am';
 
-  // Show Step 5 (Invite) & Step 6 (M-Pesa Gift) ONLY in Graduand mode
   eventSectionCard.classList.toggle('hidden', !isGraduand);
   mpesaSectionCard.classList.toggle('hidden', !isGraduand);
 
@@ -159,60 +207,89 @@ function setCreatorRole(role) {
   syncPreview();
 }
 
+// Compact array encoding produces ~40% shorter /c?d=... links
 function buildShareUrl() {
   const isGraduand = state.creatorRole === 'graduand';
-  const payloadObj = {
-    rl: state.creatorRole,
-    r: state.recipientName.trim() || 'Graduate',
-    d: state.degree.trim() || 'Graduate',
-    i: state.institution.trim(),
-    s: isGraduand ? state.recipientName.trim() : state.senderName.trim() || 'A Proud Friend',
-    m: state.message.trim(),
-    t: state.themeId,
-    p: state.photos,
-  };
+  const recipient = state.recipientName.trim() || 'Graduate';
+  const sender = isGraduand ? '' : state.senderName.trim() || 'A Proud Friend';
 
-  if (isGraduand && state.hasEvent) {
-    payloadObj.ev = {
-      dt: state.eventDate.trim(),
-      vn: state.eventVenue.trim(),
-      ap: state.afterParty.trim(),
-      ph: state.rsvpPhone.trim(),
-    };
-  }
+  const eventArr =
+    isGraduand && state.hasEvent && (state.eventDate.trim() || state.eventVenue.trim() || state.afterParty.trim())
+      ? [state.eventDate.trim(), state.eventVenue.trim(), state.afterParty.trim(), state.rsvpPhone.trim()]
+      : null;
 
-  if (isGraduand && state.hasMpesa && state.mpesaNum.trim()) {
-    payloadObj.mp = {
-      tp: state.mpesaType,
-      num: state.mpesaNum.trim(),
-      acc: state.mpesaAcc.trim(),
-      nt: state.mpesaNote.trim(),
-    };
-  }
+  const mpesaArr =
+    isGraduand && state.hasMpesa && state.mpesaNum.trim()
+      ? [state.mpesaType, state.mpesaNum.trim(), state.mpesaAcc.trim(), state.mpesaNote.trim()]
+      : null;
 
-  const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(payloadObj));
-  const params = new URLSearchParams();
-  params.set('to', payloadObj.r);
-  if (payloadObj.d) params.set('deg', payloadObj.d);
-  if (state.photos[0] && state.photos[0].startsWith('https://')) {
-    params.set('img', state.photos[0]);
-  }
-  params.set('c', compressed);
+  const compactPayload = [
+    isGraduand ? 'g' : 'f',
+    recipient,
+    state.degree.trim() || 'Graduate',
+    state.institution.trim(),
+    sender,
+    state.message.trim(),
+    state.themeId,
+    state.photos.map(packPhotoForUrl),
+    eventArr,
+    mpesaArr,
+  ];
 
-  return `${window.location.origin}/card?${params.toString()}`;
+  const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
+  return `${window.location.origin}/c?d=${compressed}`;
 }
 
 function parseCardState() {
   const params = new URLSearchParams(window.location.search);
-  let encoded = params.get('c');
 
-  if (!encoded && window.location.hash.startsWith('#card=')) {
-    encoded = window.location.hash.replace('#card=', '');
+  // 1. New compact /c?d=... format
+  const shortData = params.get('d');
+  if (shortData) {
+    try {
+      const json = LZString.decompressFromEncodedURIComponent(shortData);
+      if (json) {
+        const arr = JSON.parse(json);
+        if (Array.isArray(arr)) {
+          const isGraduand = arr[0] === 'g';
+          const ev = Array.isArray(arr[8]) ? arr[8] : null;
+          const mp = Array.isArray(arr[9]) ? arr[9] : null;
+          return {
+            creatorRole: isGraduand ? 'graduand' : 'friend',
+            recipientName: arr[1] || 'Graduate',
+            degree: arr[2] || '',
+            institution: arr[3] || '',
+            senderName: isGraduand ? arr[1] || 'Graduate' : arr[4] || 'A Friend',
+            message: arr[5] || '',
+            themeId: arr[6] || 'obsidian-gold',
+            photos: Array.isArray(arr[7]) ? arr[7].map(unpackPhotoFromUrl) : [],
+            hasEvent: Boolean(ev),
+            eventDate: ev?.[0] || '',
+            eventVenue: ev?.[1] || '',
+            afterParty: ev?.[2] || '',
+            rsvpPhone: ev?.[3] || '',
+            hasMpesa: Boolean(mp && mp[1]),
+            mpesaType: mp?.[0] || 'send',
+            mpesaNum: mp?.[1] || '',
+            mpesaAcc: mp?.[2] || '',
+            mpesaNote: mp?.[3] || '',
+          };
+        }
+      }
+    } catch {
+      return null;
+    }
   }
-  if (!encoded) return null;
+
+  // 2. Backwards compatibility for legacy /card?c=... or #card=... links
+  let legacyEncoded = params.get('c');
+  if (!legacyEncoded && window.location.hash.startsWith('#card=')) {
+    legacyEncoded = window.location.hash.replace('#card=', '');
+  }
+  if (!legacyEncoded) return null;
 
   try {
-    const json = LZString.decompressFromEncodedURIComponent(encoded);
+    const json = LZString.decompressFromEncodedURIComponent(legacyEncoded);
     if (!json) return null;
     const data = JSON.parse(json);
     return {
@@ -223,7 +300,7 @@ function parseCardState() {
       senderName: data.s || 'A Friend',
       message: data.m || '',
       themeId: data.t || 'obsidian-gold',
-      photos: Array.isArray(data.p) ? data.p : [],
+      photos: Array.isArray(data.p) ? data.p.map(unpackPhotoFromUrl) : [],
       hasEvent: Boolean(data.ev),
       eventDate: data.ev?.dt || '',
       eventVenue: data.ev?.vn || '',
@@ -276,14 +353,14 @@ function compressImageLocally(file) {
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 420;
+        const maxW = 320;
         const scale = Math.min(1, maxW / img.width);
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.6));
+        resolve(canvas.toDataURL('image/jpeg', 0.5));
       };
       img.onerror = reject;
       img.src = ev.target.result;
@@ -392,7 +469,6 @@ function syncPreview() {
     : state.senderName || 'Your Name';
   charCount.textContent = `${state.message.length} chars`;
 
-  // Event Preview
   const prevEventBox = document.getElementById('prev-event-box');
   if (isGraduand && state.hasEvent && (state.eventDate || state.eventVenue || state.afterParty)) {
     prevEventBox.classList.remove('hidden');
@@ -405,7 +481,6 @@ function syncPreview() {
     prevEventBox.classList.add('hidden');
   }
 
-  // M-Pesa Gift Preview
   const prevMpesaBox = document.getElementById('prev-mpesa-box');
   if (isGraduand && state.hasMpesa && state.mpesaNum.trim()) {
     prevMpesaBox.classList.remove('hidden');
@@ -453,7 +528,6 @@ function openRecipientMode(cardData) {
   document.getElementById('rec-footer-label').textContent = isGraduand ? 'Hosted by' : 'Warmest wishes from';
   document.getElementById('rec-sender').textContent = isGraduand ? cardData.recipientName : cardData.senderName;
 
-  // Event & RSVP rendering
   const recEventBox = document.getElementById('rec-event-box');
   if (isGraduand && cardData.hasEvent && (cardData.eventDate || cardData.eventVenue || cardData.afterParty)) {
     recEventBox.classList.remove('hidden');
@@ -474,7 +548,6 @@ function openRecipientMode(cardData) {
     recEventBox.classList.add('hidden');
   }
 
-  // M-Pesa Gift Widget rendering
   const recMpesaBox = document.getElementById('rec-mpesa-box');
   if (isGraduand && cardData.hasMpesa && cardData.mpesaNum) {
     recMpesaBox.classList.remove('hidden');
@@ -582,18 +655,18 @@ inpMpesaType.addEventListener('change', (e) => {
 // Recipient M-Pesa Copy Buttons
 document.getElementById('btn-copy-mpesa').addEventListener('click', async (e) => {
   if (!activeRecipientCard?.mpesaNum) return;
-  await navigator.clipboard.writeText(activeRecipientCard.mpesaNum.replace(/\s+/g, ''));
   const btn = e.currentTarget;
   const orig = btn.innerHTML;
+  await copyTextSafely(activeRecipientCard.mpesaNum.replace(/\s+/g, ''));
   btn.innerHTML = '✅ Copied!';
   setTimeout(() => (btn.innerHTML = orig), 2200);
 });
 
 document.getElementById('btn-copy-mpesa-acc').addEventListener('click', async (e) => {
   if (!activeRecipientCard?.mpesaAcc) return;
-  await navigator.clipboard.writeText(activeRecipientCard.mpesaAcc);
   const btn = e.currentTarget;
   const orig = btn.innerHTML;
+  await copyTextSafely(activeRecipientCard.mpesaAcc);
   btn.innerHTML = '✅ Copied!';
   setTimeout(() => (btn.innerHTML = orig), 2200);
 });
@@ -632,12 +705,13 @@ inpPhotos.addEventListener('change', async (e) => {
   const files = Array.from(e.target.files || []);
   if (!files.length) return;
 
-  const maxAllowed = CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET ? 3 : 1;
+  const hasCloudinary = Boolean(CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET);
+  const maxAllowed = hasCloudinary ? 3 : 1;
   const remaining = maxAllowed - state.photos.length;
   if (remaining <= 0) {
     photoUploadStatus.textContent =
       maxAllowed === 1
-        ? 'Local test mode supports 1 photo (add Cloudinary in app.js for 3 HD photos).'
+        ? 'Local photo mode supports 1 photo (add free Cloudinary keys in app.js for short links + 3 HD photos).'
         : 'Maximum of 3 photos reached.';
     return;
   }
@@ -655,10 +729,9 @@ inpPhotos.addEventListener('change', async (e) => {
   inpPhotos.value = '';
   renderPhotoThumbnails();
   syncPreview();
-  photoUploadStatus.textContent =
-    CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET
-      ? 'Supports JPG, PNG, WEBP (up to 3 photos)'
-      : 'Photo added! (Tip: Add free Cloudinary keys in app.js for 3 HD photos & shorter links)';
+  photoUploadStatus.textContent = hasCloudinary
+    ? 'Supports JPG, PNG, WEBP (up to 3 HD photos)'
+    : 'Photo added! Note: Without Cloudinary keys in app.js, local photos make share links very long.';
 });
 
 // AI Message Generator
@@ -702,10 +775,10 @@ document.getElementById('btn-generate-ai').addEventListener('click', async () =>
 
 // Share & Preview Actions
 document.getElementById('btn-copy-link').addEventListener('click', async (e) => {
-  const url = buildShareUrl();
-  await navigator.clipboard.writeText(url);
   const btn = e.currentTarget;
   const original = btn.innerHTML;
+  const url = buildShareUrl();
+  await copyTextSafely(url);
   btn.innerHTML = '✅ Link Copied!';
   setTimeout(() => (btn.innerHTML = original), 2200);
 });
@@ -758,7 +831,6 @@ function init() {
     return;
   }
 
-  // Check if user arrived from /wishes?wish=...&theme=...
   const params = new URLSearchParams(window.location.search);
   const prefillWish = params.get('wish');
   const prefillTheme = params.get('theme');

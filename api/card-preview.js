@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import LZString from 'lz-string';
 
 function escapeHtml(str = '') {
   return String(str)
@@ -10,20 +11,57 @@ function escapeHtml(str = '') {
     .replace(/'/g, '&#39;');
 }
 
+function resolvePhotoUrl(raw = '') {
+  if (!raw) return '';
+  if (raw.startsWith('cld:')) {
+    const parts = raw.split(':');
+    if (parts.length >= 3) {
+      return `https://res.cloudinary.com/${parts[1]}/image/upload/w_900,q_auto,f_auto/${parts.slice(2).join(':')}`;
+    }
+  }
+  return /^https:\/\/res\.cloudinary\.com\//i.test(raw) ? raw : '';
+}
+
 export default function handler(req, res) {
   try {
     const htmlPath = path.join(process.cwd(), 'index.html');
     let html = fs.readFileSync(htmlPath, 'utf8');
 
-    const { to = '', deg = '', img = '' } = req.query || {};
+    const { d = '', to = '', deg = '', img = '' } = req.query || {};
+    let recipientName = to;
+    let degreeName = deg;
+    let role = 'friend';
+    let previewImg = resolvePhotoUrl(img);
 
-    if (to) {
-      const safeName = escapeHtml(to.slice(0, 60));
-      const safeDeg = escapeHtml(deg.slice(0, 80));
-      const ogTitle = `🎓 Congratulations ${safeName}! — Graduation Tribute`;
+    if (d) {
+      try {
+        const decoded = LZString.decompressFromEncodedURIComponent(d);
+        if (decoded) {
+          const parsed = JSON.parse(decoded);
+          if (Array.isArray(parsed)) {
+            role = parsed[0] === 'g' ? 'graduand' : 'friend';
+            recipientName = parsed[1] || '';
+            degreeName = parsed[2] || '';
+            if (Array.isArray(parsed[7]) && parsed[7][0]) {
+              previewImg = resolvePhotoUrl(parsed[7][0]);
+            }
+          }
+        }
+      } catch {
+        // Ignore malformed preview payload and serve default tags
+      }
+    }
+
+    if (recipientName) {
+      const safeName = escapeHtml(recipientName.slice(0, 60));
+      const safeDeg = escapeHtml(degreeName.slice(0, 80));
+      const ogTitle =
+        role === 'graduand'
+          ? `🎓 ${safeName}'s Graduation & After-Party Invite`
+          : `🎓 Congratulations ${safeName}! — Graduation Tribute`;
       const ogDesc = safeDeg
         ? `Tap to open ${safeName}'s interactive graduation card celebrating ${safeDeg}.`
-        : `Tap to unseal ${safeName}'s interactive graduation card and wishes.`;
+        : `Tap to unseal ${safeName}'s interactive graduation card.`;
 
       html = html
         .replace(/<title>.*?<\/title>/, `<title>${ogTitle}</title>`)
@@ -36,8 +74,8 @@ export default function handler(req, res) {
           `<meta property="og:description" content="${ogDesc}" />`
         );
 
-      if (img && /^https:\/\/res\.cloudinary\.com\//i.test(img)) {
-        const safeImg = escapeHtml(img);
+      if (previewImg) {
+        const safeImg = escapeHtml(previewImg);
         html = html.replace(
           /<meta property="og:image" content=".*?" \/>/,
           `<meta property="og:image" content="${safeImg}" />`
