@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Timothy Chula Lwambi" />
+    <title>GradPulse — Interactive Graduation Cards & Invites</title>
+    <meta
+      property="og:title"
+      content="GradPulse — Interactive Graduation Cards & Invites"
+    />
+    <meta
+      property="og:description"
+      content="Send AI-crafted graduation wishes or create your official graduation & after-party invite card."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  </head>
+  <body
+    class="min-h-screen antialiased selection:bg-amber-400 selection:text-black"
+  >
+    <!-- ==================== MODE 1: CREATOR STUDIO ==================== -->
+    <div id="creator-view" class="min-h-screen flex flex-col">
+      <header
+        class="border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur sticky top-0 z-30"
+      >
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🎓</span>
+            <div>
+              <h1
+                class="font-bold text-base sm:text-lg tracking-tight text-white"
+              >
+                GradPulse
+              </h1>
+              <p class="text-[11px] text-zinc-400 hidden sm:block">
+                Graduation tributes & official after-party invites
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <a
+              href="/wishes"
+              class="hidden sm:inline-block text-xs font-medium text-zinc-400 hover:text-amber-400 transition"
+            >
+              📖 Wish Ideas
+            </a>
+            <button
+              id="btn-test-recipient"
+              type="button"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition cursor-pointer"
+            >
+              👀 Preview Full Screen
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main
+        class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8"
+      >
+        <!-- Left Column: Editor Controls -->
+        <section class="lg:col-span-7 space-y-6">
+          <!-- Role Switcher Banner -->
+          <div
+            class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-2 grid grid-cols-2 gap-2"
+          >
+            <button
+              id="role-btn-friend"
+              type="button"
+              class="py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-amber-400 text-zinc-950 shadow cursor-pointer"
+            >
+              <span>🎉</span>
+              <span>Wish a Graduand</span>
+            </button>
+            <button
+              id="role-btn-graduand"
+              type="button"
+              class="py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <span>🎓</span>
+              <span>I'm the Graduand (Invite)</span>
+            </button>
+          </div>
+
+          <!-- Step 1: Details -->
+          <div
+            class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-5"
+          >
+            <h2
+              id="step1-title"
+              class="text-base font-semibold text-white flex items-center gap-2"
+            >
+              <span
+                class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 text-xs flex items-center justify-center font-bold"
+                >1</span
+              >
+              <span>Graduand & Sender Details</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  id="lbl-recipient"
+                  class="block text-xs font-medium text-zinc-400 mb-1.5"
+                  >Graduand's Name *</label
+                >
+                <input
+                  id="inp-recipient"
+                  type="text"
+                  placeholder="e.g. Faith Chepkoech"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1.5"
+                  >Degree / Qualification *</label
+                >
+                <input
+                  id="inp-degree"
+                  type="text"
+                  placeholder="e.g. BSc. Computer Science"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1.5"
+                  >University / College (Optional)</label
+                >
+                <input
+                  id="inp-institution"
+                  type="text"
+                  placeholder="e.g. Moi University"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <div id="sender-field-wrap">
+                <label class="block text-xs font-medium text-zinc-400 mb-1.5"
+                  >Your Name / From *</label
+                >
+                <input
+                  id="inp-sender"
+                  type="text"
+                  placeholder="e.g. Brian & the Squad"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Theme Selector -->
+          <div
+            class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <h2
+                class="text-base font-semibold text-white flex items-center gap-2"
+              >
+                <span
+                  class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 text-xs flex items-center justify-center font-bold"
+                  >2</span
+                >
+                Choose a Vibe or Career Theme
+              </h2>
+              <span class="text-xs text-zinc-400">8 Themes</span>
+            </div>
+            <div
+              id="theme-grid"
+              class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"
+            ></div>
+          </div>
+
+          <!-- Step 3: Humanized AI Writer & Message Box -->
+          <div
+            class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <h2
+                id="step3-title"
+                class="text-base font-semibold text-white flex items-center gap-2"
+              >
+                <span
+                  class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 text-xs flex items-center justify-center font-bold"
+                  >3</span
+                >
+                <span>Write or Generate a Humanized Wish</span>
+              </h2>
+              <a href="/wishes" class="text-xs text-amber-400 hover:underline"
+                >Browse examples →</a
+              >
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div id="relationship-wrap">
+                <label class="block text-xs font-medium text-zinc-400 mb-1"
+                  >Your Relationship</label
+                >
+                <select
+                  id="inp-relationship"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  <option value="Friend / Classmate">Friend / Classmate</option>
+                  <option value="Partner / Significant Other">
+                    Partner / Significant Other
+                  </option>
+                  <option value="Parent / Family">Parent / Family</option>
+                  <option value="Sibling">Sibling</option>
+                  <option value="Mentor / Colleague">Mentor / Colleague</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1"
+                  >Message Tone</label
+                >
+                <select
+                  id="inp-tone"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  <option value="Heartfelt & Warm">Heartfelt & Warm</option>
+                  <option value="Campus Hype & Playful">
+                    Campus Hype & Playful
+                  </option>
+                  <option value="Proud & Formal">Proud & Formal</option>
+                  <option value="Short & Punchy">Short & Punchy</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label
+                id="lbl-memory"
+                class="block text-xs font-medium text-zinc-400 mb-1"
+                >Personal Memory or Inside Joke (Optional)</label
+              >
+              <input
+                id="inp-memory"
+                type="text"
+                placeholder="e.g. Surviving 7am lectures and debugging our final year project at 2am"
+                class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button
+                id="btn-generate-ai"
+                type="button"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-sm transition shadow-lg shadow-amber-400/10 cursor-pointer"
+              >
+                <span>✨ Write with AI</span>
+              </button>
+              <span id="ai-status" class="text-xs text-zinc-400"></span>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-medium text-zinc-400"
+                  >Your Message (Fully Editable)</label
+                >
+                <span id="char-count" class="text-xs text-zinc-500"
+                  >0 chars</span
+                >
+              </div>
+              <textarea
+                id="inp-message"
+                rows="5"
+                placeholder="Write your message or click 'Write with AI' above and edit it..."
+                class="w-full rounded-xl bg-zinc-950 border border-zinc-800 p-3.5 text-sm leading-relaxed text-white focus:outline-none focus:border-amber-400"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Step 4: Photo Memories (Optional) -->
+          <div
+            class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <h2
+                class="text-base font-semibold text-white flex items-center gap-2"
+              >
+                <span
+                  class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 text-xs flex items-center justify-center font-bold"
+                  >4</span
+                >
+                Add Photo Memories (Optional)
+              </h2>
+              <span id="photo-count-label" class="text-xs text-zinc-400"
+                >0 / 3 photos</span
+              >
+            </div>
+
+            <label
+              id="photo-dropzone"
+              class="border border-dashed border-zinc-700 hover:border-amber-400/70 rounded-xl p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer bg-zinc-950/60 transition text-center"
+            >
+              <span class="text-xl">📸</span>
+              <span class="text-xs font-medium text-zinc-200"
+                >Tap to upload gown, campus, or squad photos</span
+              >
+              <span id="photo-upload-status" class="text-[11px] text-zinc-500"
+                >Supports JPG, PNG, WEBP (up to 3 photos)</span
+              >
+              <input
+                id="inp-photos"
+                type="file"
+                accept="image/*"
+                multiple
+                class="hidden"
+              />
+            </label>
+
+            <div id="photo-thumbs" class="grid grid-cols-3 gap-3 hidden"></div>
+          </div>
+
+          <!-- Step 5: Ceremony & After-Party Details (GRADUAND MODE ONLY) -->
+          <div
+            id="event-section-card"
+            class="hidden bg-zinc-900/70 border border-amber-400/30 rounded-2xl p-5 sm:p-6 space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <h2
+                class="text-base font-semibold text-white flex items-center gap-2"
+              >
+                <span
+                  class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 text-xs flex items-center justify-center font-bold"
+                  >5</span
+                >
+                Ceremony & After-Party Invite Details
+              </h2>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  id="toggle-event"
+                  type="checkbox"
+                  checked
+                  class="sr-only peer"
+                />
+                <div
+                  class="w-10 h-5 bg-zinc-700 rounded-full peer peer-checked:bg-amber-400 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white peer-checked:after:bg-zinc-950 after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-5"
+                ></div>
+              </label>
+            </div>
+
+            <div id="event-fields" class="space-y-3 pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-zinc-400 mb-1"
+                    >Graduation Date & Time</label
+                  >
+                  <input
+                    id="inp-event-date"
+                    type="text"
+                    placeholder="e.g. Thu, Dec 10, 2026 • 9:00 AM"
+                    class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-zinc-400 mb-1"
+                    >Ceremony Venue</label
+                  >
+                  <input
+                    id="inp-event-venue"
+                    type="text"
+                    placeholder="e.g. Graduation Square, Main Campus"
+                    class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1"
+                  >After-Party / Celebration Plan</label
+                >
+                <input
+                  id="inp-afterparty"
+                  type="text"
+                  placeholder="e.g. Venue to be communicated"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button
+                    type="button"
+                    data-quick-ap="Venue to be communicated"
+                    class="quick-ap-btn text-[11px] px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer"
+                  >
+                    📍 Venue to be communicated
+                  </button>
+                  <button
+                    type="button"
+                    data-quick-ap="Details shared on WhatsApp"
+                    class="quick-ap-btn text-[11px] px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer"
+                  >
+                    💬 Details shared on WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    data-quick-ap="Family & friends lunch right after"
+                    class="quick-ap-btn text-[11px] px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer"
+                  >
+                    🍽️ Lunch right after
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1"
+                  >Your WhatsApp Number for Guest RSVPs</label
+                >
+                <input
+                  id="inp-rsvp-phone"
+                  type="tel"
+                  placeholder="e.g. 0712 345 678"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6: M-Pesa Graduation Chai / Gift Widget (GRADUAND MODE ONLY) -->
+          <div
+            id="mpesa-section-card"
+            class="hidden bg-zinc-900/70 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <h2
+                  class="text-base font-semibold text-white flex items-center gap-2"
+                >
+                  <span
+                    class="w-6 h-6 rounded-full bg-emerald-400/15 text-emerald-400 text-xs flex items-center justify-center font-bold"
+                    >6</span
+                  >
+                  M-Pesa "Graduation Chai" Gift Box (Optional)
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5">
+                  Let friends & family send graduation cash gifts directly to
+                  you
+                </p>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="toggle-mpesa" type="checkbox" class="sr-only peer" />
+                <div
+                  class="w-10 h-5 bg-zinc-700 rounded-full peer peer-checked:bg-emerald-400 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white peer-checked:after:bg-zinc-950 after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-5"
+                ></div>
+              </label>
+            </div>
+
+            <div id="mpesa-fields" class="hidden space-y-3 pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-zinc-400 mb-1"
+                    >M-Pesa Option</label
+                  >
+                  <select
+                    id="inp-mpesa-type"
+                    class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+                  >
+                    <option value="send">Send Money / Pochi la Biashara</option>
+                    <option value="till">Buy Goods (Till Number)</option>
+                    <option value="paybill">Paybill Number</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    id="lbl-mpesa-num"
+                    class="block text-xs font-medium text-zinc-400 mb-1"
+                    >Phone / Pochi Number</label
+                  >
+                  <input
+                    id="inp-mpesa-num"
+                    type="text"
+                    placeholder="e.g. 0712 345 678"
+                    class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+              </div>
+
+              <div id="mpesa-acc-wrap" class="hidden">
+                <label class="block text-xs font-medium text-zinc-400 mb-1"
+                  >Account Number</label
+                >
+                <input
+                  id="inp-mpesa-acc"
+                  type="text"
+                  placeholder="e.g. Your Name or Account No."
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1"
+                  >Gift Note to Guests</label
+                >
+                <input
+                  id="inp-mpesa-note"
+                  type="text"
+                  placeholder="e.g. Can't make it in person? Buy me a graduation chai / lunch!"
+                  class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Share Actions -->
+          <div
+            class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row gap-3"
+          >
+            <button
+              id="btn-copy-link"
+              type="button"
+              class="flex-1 py-3 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              🔗 Copy Shareable Link
+            </button>
+            <button
+              id="btn-whatsapp"
+              type="button"
+              class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              💬 Share on WhatsApp
+            </button>
+          </div>
+
+          <!-- Creator Studio AdSense Slot (Recipient Card stays 100% ad-free) -->
+          <div
+            id="adsense-creator-slot"
+            class="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 text-center"
+          >
+            <p class="text-[10px] uppercase tracking-widest text-zinc-500 mb-1">
+              Need more inspiration?
+            </p>
+            <a
+              href="/wishes"
+              class="text-xs font-medium text-amber-400 hover:underline"
+            >
+              Explore 20+ Kenyan Graduation Wishes &amp; Ceremony Toast
+              Templates →
+            </a>
+          </div>
+        </section>
+
+        <!-- Right Column: Live Card Preview -->
+        <aside class="lg:col-span-5">
+          <div class="lg:sticky lg:top-24 space-y-3">
+            <div
+              class="flex items-center justify-between text-xs text-zinc-400 px-1"
+            >
+              <span>LIVE CARD PREVIEW</span>
+              <span id="prev-badge" class="font-medium text-amber-400"
+                >Obsidian & Gold</span
+              >
+            </div>
+
+            <div
+              id="preview-card"
+              data-theme="obsidian-gold"
+              class="themed-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden"
+            >
+              <div class="flex items-center justify-between mb-6">
+                <span
+                  id="prev-pill"
+                  class="themed-accent-soft text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full"
+                >
+                  Class of 2026
+                </span>
+                <span id="prev-icon" class="text-2xl">🎓</span>
+              </div>
+
+              <p
+                id="prev-kicker"
+                class="themed-muted text-xs uppercase tracking-[0.2em] mb-1"
+              >
+                Congratulations
+              </p>
+              <h3
+                id="prev-recipient"
+                class="themed-display text-2xl sm:text-3xl font-bold leading-tight mb-3"
+              >
+                Faith Chepkoech
+              </h3>
+
+              <div class="themed-surface rounded-2xl p-3.5 mb-5">
+                <p id="prev-degree" class="font-semibold text-sm">
+                  BSc. Computer Science
+                </p>
+                <p id="prev-institution" class="themed-muted text-xs mt-0.5">
+                  Moi University
+                </p>
+              </div>
+
+              <!-- Live Photo Gallery -->
+              <div id="prev-gallery" class="hidden mb-5 gap-2"></div>
+
+              <p
+                id="prev-message"
+                class="text-sm leading-relaxed whitespace-pre-line mb-6 opacity-95"
+              ></p>
+
+              <!-- Live Event Block -->
+              <div
+                id="prev-event-box"
+                class="hidden themed-surface rounded-2xl p-4 mb-5 space-y-2 text-xs"
+              >
+                <p
+                  class="font-bold uppercase tracking-wider text-[11px] opacity-80"
+                >
+                  📅 Ceremony & After-Party Invite
+                </p>
+                <p id="prev-event-date" class="font-medium"></p>
+                <p id="prev-event-venue" class="themed-muted"></p>
+                <p id="prev-afterparty" class="themed-muted"></p>
+                <div id="prev-rsvp-badge" class="hidden pt-1">
+                  <span
+                    class="themed-accent-soft inline-block px-3 py-1 rounded-full font-semibold text-[11px]"
+                  >
+                    💬 WhatsApp RSVP Enabled
+                  </span>
+                </div>
+              </div>
+
+              <!-- Live M-Pesa Gift Preview -->
+              <div
+                id="prev-mpesa-box"
+                class="hidden themed-surface rounded-2xl p-4 mb-6 space-y-1.5 text-xs"
+              >
+                <p
+                  class="font-bold uppercase tracking-wider text-[11px] text-emerald-400"
+                >
+                  💚 M-Pesa Graduation Gift
+                </p>
+                <p id="prev-mpesa-note" class="themed-muted"></p>
+                <p
+                  id="prev-mpesa-details"
+                  class="font-mono font-bold text-sm pt-0.5"
+                ></p>
+              </div>
+
+              <div
+                class="pt-4 border-t border-current/10 flex items-center justify-between"
+              >
+                <div>
+                  <p
+                    id="prev-footer-label"
+                    class="themed-muted text-[11px] uppercase tracking-wider"
+                  >
+                    With pride,
+                  </p>
+                  <p id="prev-sender" class="font-semibold text-sm mt-0.5">
+                    Brian & the Squad
+                  </p>
+                </div>
+                <span
+                  class="themed-accent-bg text-xs font-bold px-3.5 py-2 rounded-full"
+                >
+                  👏 Cheers!
+                </span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+      <footer class="border-t border-zinc-900/90 mt-10 py-6">
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500"
+        >
+          <p>
+            © 2026 GradPulse • Crafted by
+            <span class="text-zinc-400 font-medium">Timothy Chula</span>
+          </p>
+
+          <div class="flex items-center gap-4">
+            <!-- Contact Dev (Email) -->
+            <a
+              href="mailto:timlwambi@gmail.com?subject=GradPulse%20Inquiry"
+              class="inline-flex items-center gap-1.5 hover:text-zinc-300 transition"
+              title="Email Developer"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"
+                />
+              </svg>
+              <span>Contact Developer</span>
+            </a>
+
+            <!-- WhatsApp -->
+            <a
+              href="https://wa.me/254717868039?text=Hi!%20I%20saw%20GradPulse%20and%20wanted%20to%20connect."
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1 hover:text-zinc-300 transition"
+              title="WhatsApp Developer"
+            >
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"
+                />
+              </svg>
+              <span>WhatsApp</span>
+            </a>
+
+            <!-- GitHub -->
+            <a
+              href="https://github.com/teemor808"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1 hover:text-zinc-300 transition"
+              title="GitHub"
+            >
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ==================== MODE 2: RECIPIENT / GUEST VIEW ==================== -->
+    <div
+      id="recipient-view"
+      data-theme="obsidian-gold"
+      class="hidden min-h-screen themed-card border-0 flex flex-col items-center justify-center p-4 sm:p-6 relative"
+    >
+      <!-- Step A: Interactive Seal Screen -->
+      <div
+        id="seal-screen"
+        class="max-w-md w-full text-center space-y-6 animate-reveal"
+      >
+        <div
+          class="themed-surface rounded-3xl p-8 sm:p-10 shadow-2xl space-y-6"
+        >
+          <span
+            id="seal-pill"
+            class="themed-accent-soft inline-block text-xs font-semibold uppercase tracking-widest px-3.5 py-1 rounded-full"
+          >
+            Graduation Tribute
+          </span>
+
+          <div class="space-y-2">
+            <p id="seal-subtitle" class="themed-muted text-sm">
+              A special congratulations note for
+            </p>
+            <h1
+              id="seal-recipient-name"
+              class="themed-display text-3xl sm:text-4xl font-bold"
+            >
+              Graduate
+            </h1>
+            <p id="seal-byline" class="themed-muted text-xs pt-1">
+              Sent by
+              <strong id="seal-sender-name" class="font-semibold"
+                >A Friend</strong
+              >
+            </p>
+          </div>
+
+          <div class="pt-4">
+            <button
+              id="btn-unseal"
+              type="button"
+              class="seal-pulse themed-accent-bg w-28 h-28 rounded-full font-bold text-sm shadow-xl flex flex-col items-center justify-center mx-auto gap-1 cursor-pointer transition hover:scale-105"
+            >
+              <span class="text-2xl">🎓</span>
+              <span>Tap to Open</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step B: Unsealed Full Card -->
+      <div
+        id="unsealed-card"
+        class="hidden max-w-xl w-full space-y-5 animate-reveal my-6"
+      >
+        <div
+          id="unsealed-card-capture"
+          class="themed-surface rounded-3xl p-7 sm:p-10 shadow-2xl relative overflow-hidden"
+        >
+          <div class="flex items-center justify-between mb-6">
+            <span
+              id="rec-badge"
+              class="themed-accent-soft text-xs font-semibold uppercase tracking-widest px-3.5 py-1 rounded-full"
+            >
+              Class of 2026
+            </span>
+            <span id="rec-icon" class="text-3xl">🎓</span>
+          </div>
+
+          <p
+            id="rec-kicker"
+            class="themed-muted text-xs uppercase tracking-[0.22em] mb-1.5"
+          >
+            Congratulations, Graduate
+          </p>
+          <h1
+            id="rec-recipient"
+            class="themed-display text-3xl sm:text-4xl font-bold leading-tight mb-4"
+          >
+            Faith Chepkoech
+          </h1>
+
+          <div class="rounded-2xl p-4 mb-6 themed-accent-soft">
+            <p id="rec-degree" class="font-bold text-sm sm:text-base">
+              BSc. Computer Science
+            </p>
+            <p id="rec-institution" class="text-xs opacity-85 mt-0.5">
+              Moi University
+            </p>
+          </div>
+
+          <!-- Recipient Photo Gallery -->
+          <div id="rec-gallery" class="hidden mb-6 gap-2.5"></div>
+
+          <div
+            id="rec-message"
+            class="text-base sm:text-lg leading-relaxed whitespace-pre-line mb-7"
+          ></div>
+
+          <!-- Recipient Event & RSVP Block -->
+          <div
+            id="rec-event-box"
+            class="hidden rounded-2xl p-5 mb-6 themed-accent-soft space-y-2.5 text-sm"
+          >
+            <p class="font-bold uppercase tracking-wider text-xs">
+              📅 You're Invited — Ceremony & After-Party
+            </p>
+            <p id="rec-event-date" class="font-semibold"></p>
+            <p id="rec-event-venue" class="opacity-90"></p>
+            <p id="rec-afterparty" class="opacity-90"></p>
+            <div
+              id="rec-rsvp-wrap"
+              data-html2canvas-ignore="true"
+              class="hidden pt-2"
+            >
+              <a
+                id="rec-rsvp-link"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="themed-accent-bg inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow hover:opacity-95 transition"
+              >
+                <span>💬 Confirm / RSVP on WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Recipient M-Pesa Gift Widget -->
+          <div
+            id="rec-mpesa-box"
+            data-html2canvas-ignore="true"
+            class="hidden rounded-2xl p-5 mb-7 border border-emerald-500/35 bg-emerald-500/10 space-y-3 text-sm"
+          >
+            <div class="flex items-center justify-between">
+              <p
+                class="font-bold uppercase tracking-wider text-xs text-emerald-400"
+              >
+                💚 Send a Graduation Gift (M-Pesa)
+              </p>
+              <span
+                id="rec-mpesa-badge"
+                class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300"
+                >Send Money</span
+              >
+            </div>
+            <p id="rec-mpesa-note" class="text-xs sm:text-sm opacity-90"></p>
+            <div
+              class="flex flex-wrap items-center justify-between gap-2 bg-black/25 rounded-xl p-3"
+            >
+              <div>
+                <p
+                  id="rec-mpesa-num"
+                  class="font-mono font-bold text-base tracking-wide"
+                ></p>
+                <p
+                  id="rec-mpesa-acc"
+                  class="hidden font-mono text-xs opacity-80 mt-0.5"
+                ></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  id="btn-copy-mpesa"
+                  type="button"
+                  class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition cursor-pointer"
+                >
+                  📋 Copy Number
+                </button>
+                <button
+                  id="btn-copy-mpesa-acc"
+                  type="button"
+                  class="hidden px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition cursor-pointer"
+                >
+                  📋 Copy Acc
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="pt-5 border-t border-current/10 flex flex-wrap items-center justify-between gap-4"
+          >
+            <div>
+              <p
+                id="rec-footer-label"
+                class="themed-muted text-xs uppercase tracking-wider"
+              >
+                Warmest wishes from
+              </p>
+              <p id="rec-sender" class="font-bold text-base mt-0.5">
+                Brian & the Squad
+              </p>
+            </div>
+
+            <div data-html2canvas-ignore="true" class="flex items-center gap-2">
+              <button
+                id="btn-cheers"
+                type="button"
+                class="themed-accent-bg px-4 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 shadow-md active:scale-95 transition cursor-pointer"
+              >
+                <span>👏 Send Cheers</span>
+                <span
+                  id="cheers-count"
+                  class="px-2 py-0.5 rounded-full bg-black/20 text-xs"
+                  >1</span
+                >
+              </button>
+              <button
+                id="btn-download-card"
+                type="button"
+                title="Save Keepsake Image"
+                class="themed-accent-soft px-3.5 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+              >
+                📸 Save Image
+              </button>
+              <button
+                id="btn-replay-confetti"
+                type="button"
+                title="Replay Confetti"
+                class="themed-accent-soft p-2.5 rounded-full text-sm cursor-pointer"
+              >
+                🎉
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center space-y-2.5 pt-1">
+          <button
+            id="btn-create-own"
+            type="button"
+            class="themed-muted hover:underline text-xs font-medium cursor-pointer"
+          >
+            Create your own graduation card or after-party invite →
+          </button>
+
+          <p
+            class="themed-muted text-[11px] opacity-45 hover:opacity-90 transition flex items-center justify-center gap-2"
+          >
+            <span
+              >© 2026 GradPulse • Built by
+              <strong class="font-medium">Timothy Chula</strong></span
+            >
+            <span>•</span>
+            <a
+              href="mailto:timlwambi@gmail.com?subject=GradPulse%20Inquiry"
+              class="underline decoration-dotted"
+              >Contact Dev</a
+            >
+          </p>
+        </div>
+      </div>
+
+      <!-- Photo Lightbox Modal -->
+      <div
+        id="photo-lightbox"
+        class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+      >
+        <button
+          id="btn-close-lightbox"
+          type="button"
+          class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 text-white text-xl flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+        <img
+          id="lightbox-img"
+          src=""
+          alt="Graduation memory"
+          class="max-h-[85vh] max-w-full rounded-2xl shadow-2xl object-contain"
+        />
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,182 @@
+:root {
+  --bg: #050505;
+  --surface: #111113;
+  --surface-2: #1a1a1e;
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --accent: #eab308;
+  --accent-text: #09090b;
+  --accent-soft: rgba(234, 179, 8, 0.14);
+  --border: rgba(255, 255, 255, 0.12);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* 1. Obsidian & Gold (Luxury Dark) */
+[data-theme="obsidian-gold"] {
+  --bg: #050505;
+  --surface: #101012;
+  --surface-2: #19191d;
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --accent: #eab308;
+  --accent-text: #09090b;
+  --accent-soft: rgba(234, 179, 8, 0.15);
+  --border: rgba(234, 179, 8, 0.25);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+/* 2. Blush & Pearl (Girlish / Floral Elegance) */
+[data-theme="blush-pearl"] {
+  --bg: #fff5f7;
+  --surface: #ffffff;
+  --surface-2: #ffe4e9;
+  --text: #3b0d1c;
+  --muted: #883952;
+  --accent: #e11d48;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(225, 29, 72, 0.1);
+  --border: rgba(225, 29, 72, 0.2);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+/* 3. Midnight Slate (Manly / Bold Architectural) */
+[data-theme="midnight-slate"] {
+  --bg: #090e1a;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-text: #090e1a;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --border: rgba(56, 189, 248, 0.25);
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* 4. Classic Academic (Parchment & Crest) */
+[data-theme="classic-academic"] {
+  --bg: #f7f2e7;
+  --surface: #fffdf8;
+  --surface-2: #efe6d5;
+  --text: #271a12;
+  --muted: #6b5344;
+  --accent: #881337;
+  --accent-text: #fffdf8;
+  --accent-soft: rgba(136, 19, 55, 0.1);
+  --border: rgba(136, 19, 55, 0.22);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+/* 5. Tech & Cyber (CS / IT / Cybersecurity) */
+[data-theme="tech-cyber"] {
+  --bg: #040907;
+  --surface: #0b1410;
+  --surface-2: #12211b;
+  --text: #ecfdf5;
+  --muted: #6ee7b7;
+  --accent: #10b981;
+  --accent-text: #040907;
+  --accent-soft: rgba(16, 185, 129, 0.15);
+  --border: rgba(16, 185, 129, 0.3);
+  --font-display: 'JetBrains Mono', monospace;
+}
+
+/* 6. Clinical & Scrubs (Medicine / Nursing / Public Health) */
+[data-theme="clinical-scrubs"] {
+  --bg: #f0fdfa;
+  --surface: #ffffff;
+  --surface-2: #ccfbf1;
+  --text: #113836;
+  --muted: #3b6e6b;
+  --accent: #0d9488;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(13, 148, 136, 0.12);
+  --border: rgba(13, 148, 136, 0.25);
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* 7. Education & Chalkboard (Teachers & Mentors) */
+[data-theme="edu-chalkboard"] {
+  --bg: #102119;
+  --surface: #172e23;
+  --surface-2: #203d2f;
+  --text: #fefce8;
+  --muted: #bef264;
+  --accent: #facc15;
+  --accent-text: #102119;
+  --accent-soft: rgba(250, 204, 21, 0.15);
+  --border: rgba(250, 204, 21, 0.28);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+/* 8. Law & Gavel (LLB / Legal) */
+[data-theme="law-gavel"] {
+  --bg: #170e0c;
+  --surface: #241613;
+  --surface-2: #33201b;
+  --text: #fdf8f6;
+  --muted: #d6b8ae;
+  --accent: #d97706;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(217, 119, 6, 0.16);
+  --border: rgba(217, 119, 6, 0.3);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #09090b;
+  color: #fafafa;
+}
+
+.themed-card {
+  background-color: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-family: var(--font-body);
+  transition: all 0.35s ease;
+}
+
+.themed-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.themed-display {
+  font-family: var(--font-display);
+}
+
+.themed-accent-bg {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.themed-accent-soft {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.themed-muted {
+  color: var(--muted);
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 var(--accent-soft); }
+  70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(0, 0, 0, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+}
+
+.seal-pulse {
+  animation: pulseRing 2.2s infinite;
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-reveal {
+  animation: cardReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

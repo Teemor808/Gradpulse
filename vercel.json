@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/card", "destination": "/api/card-preview" },
+    { "source": "/wishes", "destination": "/wishes.html" }
+  ]
+}
